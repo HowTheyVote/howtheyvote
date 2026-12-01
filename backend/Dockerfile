@@ -4,7 +4,7 @@ ARG XAPIAN_VERSION=2.0.0
 ARG ESDB_VERSION=2
 
 # Base images aren't parameterized because that breaks Dependabot updates
-FROM python:3.14-alpine3.24 AS xapian-builder
+FROM python:3.15-alpine3.24 AS xapian-builder
 
 ARG XAPIAN_VERSION
 
@@ -42,7 +42,7 @@ RUN wget -q https://oligarchy.co.uk/xapian/${XAPIAN_VERSION}/xapian-bindings-${X
     && cd /build \
     && rm -rf xapian-bindings-${XAPIAN_VERSION} xapian-bindings-${XAPIAN_VERSION}.tar.xz
 
-FROM python:3.14-alpine3.24 AS esdb-builder
+FROM python:3.15-alpine3.24 AS esdb-builder
 
 ARG ESDB_VERSION
 
@@ -53,7 +53,7 @@ RUN wget -q https://github.com/en-wl/wordlist/archive/refs/heads/v${ESDB_VERSION
     && cd /build/wordlist-${ESDB_VERSION} \
     && python3 ./combine.py create-db scowl.db
 
-FROM python:3.14-alpine3.24
+FROM python:3.15-alpine3.24
 
 ARG PYTHON_VERSION
 ARG ESDB_VERSION
