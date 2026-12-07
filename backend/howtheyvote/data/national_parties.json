@@ -15032,6 +15032,14 @@
     "country_code": "ESP"
   },
   {
+    "id": "8008",
+    "short_label": "-",
+    "label": "-",
+    "start_date": "2026-07-16",
+    "end_date": null,
+    "country_code": "LVA"
+  },
+  {
     "id": "802",
     "short_label": "parteilos",
     "label": "parteilos",
