@@ -7,7 +7,7 @@
   "license": "GPL-3.0-only",
   "dependencies": {
     "@sentry/node": "^10.72.0",
-    "@tinyhttp/app": "^2.4.0",
+    "@tinyhttp/app": "^3.0.20",
     "isbot": "^5.2.2",
     "mmdb-lib": "^3.0.3",
     "pino": "^10.4.0",
