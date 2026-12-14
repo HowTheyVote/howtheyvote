@@ -751,7 +751,7 @@
   },
   {
     "code": "KOR",
-    "label": "South Korea",
+    "label": "Republic of Korea",
     "alt_label": "Republic of Korea",
     "iso_alpha_2": "KR"
   },
@@ -1815,6 +1815,24 @@
     "code": "XXZ",
     "label": "disputed part of Kuril islands",
     "alt_label": null,
+    "iso_alpha_2": null
+  },
+  {
+    "code": "XZA",
+    "label": "Machias Seal Island",
+    "alt_label": "Machias Seal Island (disputed territory)",
+    "iso_alpha_2": null
+  },
+  {
+    "code": "XZB",
+    "label": "Rinc\u00f3n de Artigas",
+    "alt_label": "Rinc\u00f3n de Artigas (disputed territory)",
+    "iso_alpha_2": null
+  },
+  {
+    "code": "XZC",
+    "label": "Brazilian Island",
+    "alt_label": "Brazilian Island (disputed territory)",
     "iso_alpha_2": null
   },
   {
