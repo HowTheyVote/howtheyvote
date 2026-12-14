@@ -178,18 +178,6 @@ function GeneralSection() {
           .
         </p>
       </Disclosure>
-      <Disclosure title="Where can I find the results of votes on amendments?">
-        <p>
-          While HowTheyVote.eu collects the results of votes on amendments, this
-          data is currently not displayed on our website. We plan to implement
-          this feature in the future. In the meantime, you can find the results
-          of votes on amendments on the{" "}
-          <a href="https://www.europarl.europa.eu/plenary/en/votes.html?tab=votes">
-            European Parliament website
-          </a>
-          .
-        </p>
-      </Disclosure>
       <Disclosure title="Where does the European Parliament publish official vote results?">
         <p>
           The European Parliament publishes vote results for roll-call and
