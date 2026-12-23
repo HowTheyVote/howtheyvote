@@ -6,7 +6,7 @@
   "author": "Till Prochaska <mail@tillprochaska.de>",
   "license": "GPL-3.0-only",
   "dependencies": {
-    "@sentry/node": "^10.72.0",
+    "@sentry/node": "^11.28.0",
     "@tinyhttp/app": "^3.0.20",
     "isbot": "^5.2.6",
     "mmdb-lib": "^3.0.5",
