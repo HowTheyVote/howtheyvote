@@ -89,6 +89,7 @@ services:
       - "--hide-scrollbars"
     expose:
       - "9222"
+    restart: "unless-stopped"
     ulimits:
       core:
         hard: 0
