@@ -2,12 +2,14 @@ import { performance } from "node:perf_hooks";
 
 import * as Sentry from "@sentry/node";
 import type {
+  Application,
   Request as BaseRequest,
   ErrorRequestHandler,
   NextFunction,
   RequestHandler,
   Response,
 } from "express";
+import type { RouteParameters } from "express-serve-static-core";
 
 import { type FunctionComponent, h, type VNode } from "preact";
 import render from "preact-render-to-string";
@@ -92,6 +94,17 @@ export function logRequests(
   });
 
   next();
+}
+
+// This is a wrapper to register a GET route. The difference is that this
+// enforces that the types of the URL route parameters match the type of
+// the handler.
+export function get<Path extends string>(
+  app: Application,
+  path: Path,
+  handler: RequestHandler<RouteParameters<Path>>,
+) {
+  app.get(path, handler);
 }
 
 // The default VNode<{}> type mismatches when calling something like

@@ -12,6 +12,7 @@ import express from "express";
 import sirv from "sirv";
 import { redirect } from "./lib/http";
 import {
+  get,
   isBot,
   logRequests,
   noMatchHandler,
@@ -48,27 +49,29 @@ app.use("/static", staticMiddleware);
 app.use(isBot);
 app.use(logRequests);
 
-app.get("/", page(HomePage, homeLoader));
-app.get("/votes", page(SearchPage, searchLoader));
-app.get("/votes/:id", page(VotePage, voteLoader));
-app.get(
+get(app, "/", page(HomePage, homeLoader));
+get(app, "/votes", page(SearchPage, searchLoader));
+get(app, "/votes/:id", page(VotePage, voteLoader));
+get(
+  app,
   "/votes/:id/amendments",
   page(AmendmentVotesPage, amendmentVotesLoader),
 );
-app.get("/votes/:id/sharepic", page(VoteSharepicPage, voteSharepicLoader));
-app.get("/members/:id", page(MemberPage, memberLoader));
-app.get(
+get(app, "/votes/:id/sharepic", page(VoteSharepicPage, voteSharepicLoader));
+get(app, "/members/:id", page(MemberPage, memberLoader));
+get(
+  app,
   "/members/:id/sharepic",
   page(MemberSharepicPage, memberSharepicLoader),
 );
-app.get("/developers{/*splat}", page(DevelopersPage));
-app.get("/imprint", page(ImprintPage));
-app.get("/data", page(OpenDataPage));
-app.get("/about", page(AboutPage, aboutLoader));
+get(app, "/developers{/*splat}", page(DevelopersPage));
+get(app, "/imprint", page(ImprintPage));
+get(app, "/data", page(OpenDataPage));
+get(app, "/about", page(AboutPage, aboutLoader));
 
 // Redirect vote shortlinks (e.g. howtheyvote.eu/162190)
 const voteIdRegex = /^[0-9]{6}$/;
-app.get("/:id", (request, _response, next) => {
+get(app, "/:id", (request, _response, next) => {
   const voteId = request.params.id;
 
   if (!voteIdRegex.test(voteId)) {
