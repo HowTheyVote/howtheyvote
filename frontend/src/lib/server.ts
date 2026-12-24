@@ -40,19 +40,19 @@ export type Page<Data = undefined> = FunctionComponent<{
 export function isBot(
   request: BaseRequest,
   _response: Response,
-  next?: NextFunction,
+  next: NextFunction,
 ) {
   const { result, name } = requestIsBot(request);
   request.isBot = result;
   request.botName = name;
-  next?.();
+  next();
 }
 
 // This middleware emits structured log for every handled request
 export function logRequests(
   request: BaseRequest,
   response: Response,
-  next?: NextFunction,
+  next: NextFunction,
 ) {
   const startTime = performance.now();
 
@@ -91,7 +91,7 @@ export function logRequests(
     });
   });
 
-  next?.();
+  next();
 }
 
 // The default VNode<{}> type mismatches when calling something like
