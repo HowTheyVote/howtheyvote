@@ -1,4 +1,4 @@
-import type { Request } from "@tinyhttp/app";
+import type { Request } from "express";
 import { isbotMatch } from "isbot";
 
 const BOT_PATH_PREFIXES = [

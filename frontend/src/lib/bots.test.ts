@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import type { Request } from "@tinyhttp/app";
+import type { Request } from "express";
 import { requestIsBot } from "./bots";
 
 const DEFAULT_OPTIONS = {

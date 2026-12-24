@@ -3,11 +3,11 @@ import { performance } from "node:perf_hooks";
 import * as Sentry from "@sentry/node";
 import type {
   Request as BaseRequest,
-  ErrorHandler,
-  Handler,
+  ErrorRequestHandler,
   NextFunction,
+  RequestHandler,
   Response,
-} from "@tinyhttp/app";
+} from "express";
 
 import { type FunctionComponent, h, type VNode } from "preact";
 import render from "preact-render-to-string";
@@ -19,20 +19,26 @@ import { enrichRequest } from "./request";
 
 const log = getLogger();
 
-export interface Request extends BaseRequest {
-  isBot: boolean;
-  botName?: string;
+declare global {
+  namespace Express {
+    interface Request {
+      isBot: boolean;
+      botName?: string;
+    }
+  }
 }
 
-export type Loader<Data> = (request: Request) => Promise<Data>;
+export type Loader<Data, Request extends BaseRequest = BaseRequest> = (
+  request: Request,
+) => Promise<Data>;
 export type Page<Data = undefined> = FunctionComponent<{
-  request: Request;
+  request: BaseRequest;
   data: Data;
 }>;
 
 // This middleware adds a `isBot` property to request objects
 export function isBot(
-  request: Request,
+  request: BaseRequest,
   _response: Response,
   next?: NextFunction,
 ) {
@@ -44,7 +50,7 @@ export function isBot(
 
 // This middleware emits structured log for every handled request
 export function logRequests(
-  request: Request,
+  request: BaseRequest,
   response: Response,
   next?: NextFunction,
 ) {
@@ -98,19 +104,22 @@ export const renderVDom = (vdom: VNode<any>) => {
   return doctype + html;
 };
 
-type PageHandler = (request: Request, response: Response) => Promise<void>;
+type PageHandler<Request extends BaseRequest> = (
+  request: Request,
+  response: Response,
+) => Promise<void>;
 
-export function page<Data>(
+export function page<Data, Request extends BaseRequest>(
   component: Page<Data>,
-  loader: Loader<Data>,
-): PageHandler;
+  loader: Loader<Data, Request>,
+): PageHandler<Request>;
 export function page<Data extends undefined>(
   component: Page<Data>,
-): PageHandler;
-export function page<Data>(
+): RequestHandler;
+export function page<Data, Request extends BaseRequest>(
   component: Page<Data>,
-  loader?: Loader<Data>,
-): PageHandler {
+  loader?: Loader<Data, Request>,
+): PageHandler<Request> {
   return async (request, response) => {
     let data: Data | undefined;
 
@@ -129,7 +138,12 @@ export function page<Data>(
   };
 }
 
-export const onError: ErrorHandler = (error, _, response) => {
+export const onError: ErrorRequestHandler = (
+  error,
+  _request,
+  response,
+  _next,
+) => {
   if (error instanceof RedirectException) {
     return response
       .location(error.location)
@@ -149,7 +163,7 @@ export const onError: ErrorHandler = (error, _, response) => {
   response.send(renderVDom(vdom));
 };
 
-export const noMatchHandler: Handler = (_, response) => {
+export const noMatchHandler: RequestHandler = (_request, response) => {
   const vdom = h(ErrorPage, { error: new HTTPException(404) });
   response.status(404);
   response.send(renderVDom(vdom));

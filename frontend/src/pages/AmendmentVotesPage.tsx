@@ -1,3 +1,4 @@
+import type { Request } from "express";
 import { getVote, type Vote } from "../api";
 import AmendmentHeader from "../components/AmendmentHeader";
 import AmendmentVoteCard from "../components/AmendmentVoteCard";
@@ -9,9 +10,11 @@ import VoteCards from "../components/VoteCards";
 import Wrapper from "../components/Wrapper";
 import { HTTPException } from "../lib/http";
 import { Island } from "../lib/islands";
-import type { Loader, Page, Request } from "../lib/server";
+import type { Loader, Page } from "../lib/server";
 
-export const loader: Loader<Vote> = async (request: Request) => {
+export const loader: Loader<Vote, Request<{ id: string }>> = async (
+  request,
+) => {
   const { data } = await getVote({ path: { vote_id: request.params.id } });
 
   // `/amendments` opened on non-main vote which cannot have amendments

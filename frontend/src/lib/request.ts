@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import type { Request } from "@tinyhttp/app";
+import type { Request } from "express";
 import type { AsnResponse, CountryResponse } from "mmdb-lib";
 import * as mmdb from "mmdb-lib";
 import {

@@ -11,7 +11,7 @@ import { PUBLIC_URL } from "../config";
 import { redirect } from "../lib/http";
 import { getLogger } from "../lib/logging";
 import { FACETS, SearchQuery, SORT_PARAMS } from "../lib/search";
-import type { Loader, Page, Request } from "../lib/server";
+import type { Loader, Page } from "../lib/server";
 
 const log = getLogger();
 
@@ -23,7 +23,7 @@ function normalizeQuery(query?: string) {
   return query?.toLowerCase().trim().replaceAll(/\s+/g, " ");
 }
 
-export const loader: Loader<SearchPageData> = async (request: Request) => {
+export const loader: Loader<SearchPageData> = async (request) => {
   const searchQuery = SearchQuery.fromUrl(new URL(request.url, PUBLIC_URL));
 
   // Apply some basic normalization to make log aggregation easier

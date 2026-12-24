@@ -8,7 +8,7 @@ Sentry.init({
   integrations: [Sentry.pinoIntegration()],
 });
 
-import { App } from "@tinyhttp/app";
+import express from "express";
 import sirv from "sirv";
 import { redirect } from "./lib/http";
 import {
@@ -17,7 +17,6 @@ import {
   noMatchHandler,
   onError,
   page,
-  type Request,
 } from "./lib/server";
 import { AboutPage, loader as aboutLoader } from "./pages/AboutPage";
 import {
@@ -40,16 +39,12 @@ import {
   loader as voteSharepicLoader,
 } from "./pages/VoteSharepicPage";
 
-const app = new App<Request>({
-  onError,
-  noMatchHandler,
-  settings: { enableReqRoute: true },
-});
+const app = express();
 
 const distMiddleware = sirv("dist");
 const staticMiddleware = sirv("static");
-app.use("dist/", distMiddleware);
-app.use("static/", staticMiddleware);
+app.use("/dist", distMiddleware);
+app.use("/static", staticMiddleware);
 app.use(isBot);
 app.use(logRequests);
 
@@ -66,7 +61,7 @@ app.get(
   "/members/:id/sharepic",
   page(MemberSharepicPage, memberSharepicLoader),
 );
-app.get(["/developers", "/developers/*"], page(DevelopersPage));
+app.get(["/developers", "/developers/*splat"], page(DevelopersPage));
 app.get("/imprint", page(ImprintPage));
 app.get("/data", page(OpenDataPage));
 app.get("/about", page(AboutPage, aboutLoader));
@@ -83,4 +78,7 @@ app.get("/:id", (request, _response, next) => {
   redirect(`/votes/${voteId}`);
 });
 
-app.listen(8000, () => {}, "::");
+app.use(noMatchHandler);
+app.use(onError);
+
+app.listen(8000, "::");
