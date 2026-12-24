@@ -8,9 +8,17 @@ Sentry.init({
   integrations: [Sentry.pinoIntegration()],
 });
 
+import { App } from "@tinyhttp/app";
 import sirv from "sirv";
 import { redirect } from "./lib/http";
-import { App, isBot, logRequests, noMatchHandler, onError } from "./lib/server";
+import {
+  isBot,
+  logRequests,
+  noMatchHandler,
+  onError,
+  page,
+  type Request,
+} from "./lib/server";
 import { AboutPage, loader as aboutLoader } from "./pages/AboutPage";
 import {
   AmendmentVotesPage,
@@ -32,7 +40,7 @@ import {
   loader as voteSharepicLoader,
 } from "./pages/VoteSharepicPage";
 
-const app = new App({
+const app = new App<Request>({
   onError,
   noMatchHandler,
   settings: { enableReqRoute: true },
@@ -45,25 +53,23 @@ app.use("static/", staticMiddleware);
 app.use(isBot);
 app.use(logRequests);
 
-app.registerPage("/", HomePage, homeLoader);
-app.registerPage("/votes", SearchPage, searchLoader);
-app.registerPage("/votes/:id", VotePage, voteLoader);
-app.registerPage(
+app.get("/", page(HomePage, homeLoader));
+app.get("/votes", page(SearchPage, searchLoader));
+app.get("/votes/:id", page(VotePage, voteLoader));
+app.get(
   "/votes/:id/amendments",
-  AmendmentVotesPage,
-  amendmentVotesLoader,
+  page(AmendmentVotesPage, amendmentVotesLoader),
 );
-app.registerPage("/votes/:id/sharepic", VoteSharepicPage, voteSharepicLoader);
-app.registerPage("/members/:id", MemberPage, memberLoader);
-app.registerPage(
+app.get("/votes/:id/sharepic", page(VoteSharepicPage, voteSharepicLoader));
+app.get("/members/:id", page(MemberPage, memberLoader));
+app.get(
   "/members/:id/sharepic",
-  MemberSharepicPage,
-  memberSharepicLoader,
+  page(MemberSharepicPage, memberSharepicLoader),
 );
-app.registerPage(["/developers", "/developers/*"], DevelopersPage);
-app.registerPage("/imprint", ImprintPage);
-app.registerPage("/data", OpenDataPage);
-app.registerPage("/about", AboutPage, aboutLoader);
+app.get(["/developers", "/developers/*"], page(DevelopersPage));
+app.get("/imprint", page(ImprintPage));
+app.get("/data", page(OpenDataPage));
+app.get("/about", page(AboutPage, aboutLoader));
 
 // Redirect vote shortlinks (e.g. howtheyvote.eu/162190)
 const voteIdRegex = /^[0-9]{6}$/;

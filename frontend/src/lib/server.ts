@@ -1,13 +1,12 @@
 import { performance } from "node:perf_hooks";
 
 import * as Sentry from "@sentry/node";
-import {
-  App as BaseApp,
-  type Request as BaseRequest,
-  type ErrorHandler,
-  type Handler,
-  type NextFunction,
-  type Response,
+import type {
+  Request as BaseRequest,
+  ErrorHandler,
+  Handler,
+  NextFunction,
+  Response,
 } from "@tinyhttp/app";
 
 import { type FunctionComponent, h, type VNode } from "preact";
@@ -99,38 +98,35 @@ export const renderVDom = (vdom: VNode<any>) => {
   return doctype + html;
 };
 
-export class App extends BaseApp<Request, Response> {
-  registerPage<Data>(
-    path: string | Array<string>,
-    page: Page<Data>,
-    loader: Loader<Data>,
-  ): App;
-  registerPage<Data extends undefined>(
-    path: string | Array<string>,
-    page: Page<Data>,
-  ): App;
-  registerPage<Data>(
-    path: string | Array<string>,
-    page: Page<Data>,
-    loader?: Loader<Data>,
-  ) {
-    return this.get(path, async (request, response) => {
-      let data: Data | undefined;
+type PageHandler = (request: Request, response: Response) => Promise<void>;
 
-      if (loader) {
-        data = await loader(request);
-      }
+export function page<Data>(
+  component: Page<Data>,
+  loader: Loader<Data>,
+): PageHandler;
+export function page<Data extends undefined>(
+  component: Page<Data>,
+): PageHandler;
+export function page<Data>(
+  component: Page<Data>,
+  loader?: Loader<Data>,
+): PageHandler {
+  return async (request, response) => {
+    let data: Data | undefined;
 
-      const vdom = h(page, {
-        // The overloads guarantee that `loader` can only be omitted if `Data` is the `undefined` type.
-        // Not sure if there is a way to express this without a type assertion.
-        data: data as Data,
-        request,
-      });
+    if (loader) {
+      data = await loader(request);
+    }
 
-      response.send(renderVDom(vdom));
+    const vdom = h(component, {
+      // The overloads guarantee that `loader` can only be omitted if `Data` is the `undefined` type.
+      // Not sure if there is a way to express this without a type assertion.
+      data: data as Data,
+      request,
     });
-  }
+
+    response.send(renderVDom(vdom));
+  };
 }
 
 export const onError: ErrorHandler = (error, _, response) => {
