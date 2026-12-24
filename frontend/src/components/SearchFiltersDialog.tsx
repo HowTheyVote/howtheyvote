@@ -1,5 +1,4 @@
-import type { ComponentProps } from "preact";
-import type { JSX } from "preact/jsx-runtime";
+import type { ComponentProps, TargetedSubmitEvent } from "preact";
 import type { FacetOption } from "../api";
 import type { SearchQuery } from "../lib/search";
 import Button from "./Button";
@@ -27,7 +26,7 @@ function SearchFiltersDialog({
   // By default, when submitting a form, the URL query includes parameters for empty
   // fields. That’s a little ugly in case of our filters, so we handle the form
   // submission ourselves.
-  const onSubmit = (event: JSX.TargetedSubmitEvent<HTMLFormElement>) => {
+  const onSubmit = (event: TargetedSubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData();
 

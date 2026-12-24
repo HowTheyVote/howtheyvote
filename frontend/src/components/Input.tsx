@@ -1,22 +1,22 @@
-import type { JSX } from "preact";
+import type { InputHTMLAttributes } from "preact";
 import { bem } from "../lib/bem";
 
 import "./Input.css";
 
-type InputProps = Omit<JSX.InputHTMLAttributes, "size"> & {
+// See https://tkdodo.eu/blog/omit-for-discriminated-unions-in-type-script
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+
+type InputProps = DistributiveOmit<InputHTMLAttributes, "size"> & {
   size?: "lg";
   className?: string;
 };
 
-export default function Input({
-  type = "text",
-  size,
-  className,
-  ...rest
-}: InputProps) {
+export default function Input({ size, className, ...rest }: InputProps) {
   return (
     <input
-      type={type}
+      type="text"
       className={`${bem("input", size)} ${className || ""}`}
       {...rest}
     />

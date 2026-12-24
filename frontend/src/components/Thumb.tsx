@@ -1,11 +1,11 @@
-import type { JSX } from "preact";
+import type { HTMLAttributes } from "preact";
 import type { MemberVote, Vote } from "../api";
 import { bem } from "../lib/bem";
 import Icon from "./Icon";
 
 import "./Thumb.css";
 
-type ThumbProps = JSX.HTMLAttributes<HTMLDivElement> & {
+type ThumbProps = HTMLAttributes<HTMLDivElement> & {
   style?: "circle";
 } & (
     | {

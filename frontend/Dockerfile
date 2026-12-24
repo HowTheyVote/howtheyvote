@@ -1,4 +1,4 @@
-FROM node:25-alpine3.21 AS dev
+FROM node:26-alpine AS dev
 
 WORKDIR /howtheyvote/frontend
 

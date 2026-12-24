@@ -1,9 +1,9 @@
-import type { JSX } from "preact";
+import type { SelectHTMLAttributes } from "preact";
 import Icon from "./Icon";
 
 import "./Select.css";
 
-type SelectProps = JSX.SelectHTMLAttributes & {
+type SelectProps = SelectHTMLAttributes & {
   options: Record<string, string>;
   value?: string;
 };
