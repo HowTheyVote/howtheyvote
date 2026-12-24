@@ -58,8 +58,7 @@ export function logRequests(
 
   response.on("finish", () => {
     const requestDuration = performance.now() - startTime;
-    const route =
-      request.route?.handler !== noMatchHandler ? request.route?.path : null;
+    const route = request.route?.path ?? null;
     const enrichedData = enrichRequest(request);
 
     const attributes = {
@@ -163,7 +162,10 @@ export const onError: ErrorRequestHandler = (
   response.send(renderVDom(vdom));
 };
 
-export const noMatchHandler: RequestHandler = (_request, response) => {
+export const noMatchHandler: RequestHandler = (request, response) => {
+  // Unset the route in case a previous handler (such as `/:id`) matched, but then called `next()`.
+  request.route = undefined;
+
   const vdom = h(ErrorPage, { error: new HTTPException(404) });
   response.status(404);
   response.send(renderVDom(vdom));
