@@ -61,7 +61,7 @@ app.get(
   "/members/:id/sharepic",
   page(MemberSharepicPage, memberSharepicLoader),
 );
-app.get(["/developers", "/developers/*splat"], page(DevelopersPage));
+app.get("/developers{/*splat}", page(DevelopersPage));
 app.get("/imprint", page(ImprintPage));
 app.get("/data", page(OpenDataPage));
 app.get("/about", page(AboutPage, aboutLoader));
