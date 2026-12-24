@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import type { Request } from "express";
 import { getVote, type Vote } from "../api";
 import App from "../components/App";
 import Banner from "../components/Banner";
@@ -21,15 +22,17 @@ import { Island } from "../lib/islands";
 import { getDownloadUrl, getErrorReportFormUrl } from "../lib/links";
 import { getLogger } from "../lib/logging";
 import { serializeMemberVotes } from "../lib/serialization";
-import type { Loader, Page, Request } from "../lib/server";
+import type { Loader, Page } from "../lib/server";
 
 const log = getLogger();
 
-export const loader: Loader<Vote> = async (request: Request) => {
+export const loader: Loader<Vote, Request<{ id: string }>> = async (
+  request,
+) => {
   // For some reason, we get a bunch of requests like this: https://howtheyvote.eu/votes/123456.csv.
   // The vote ID is valid, so the subsequent API request would succeed, but return CSV instead of
   // a JSON response. This results in a lot of errors in Sentry. (The proper solution would be to
-  // adjust the route pattern to only match 6-digit IDs, but tinyhttp does not support that.)
+  // adjust the route pattern to only match 6-digit IDs, but Express does not support that.)
   if (!request.params.id.match(/^\d{6}$/)) {
     throw new HTTPException(404);
   }

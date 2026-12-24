@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import type { Request } from "express";
 
 import {
   getMember,
@@ -18,7 +19,7 @@ import Wrapper from "../components/Wrapper";
 import { PUBLIC_URL } from "../config";
 import { getLogger } from "../lib/logging";
 import { FACETS, SearchQuery, SORT_PARAMS } from "../lib/search";
-import type { Loader, Page, Request } from "../lib/server";
+import type { Loader, Page } from "../lib/server";
 
 const log = getLogger();
 
@@ -27,7 +28,9 @@ type MemberPageData = {
   votes: MemberVotesQueryResponse;
 };
 
-export const loader: Loader<MemberPageData> = async (request: Request) => {
+export const loader: Loader<MemberPageData, Request<{ id: string }>> = async (
+  request,
+) => {
   const searchQuery = SearchQuery.fromUrl(new URL(request.url, PUBLIC_URL));
 
   const [member, votes] = await Promise.all([

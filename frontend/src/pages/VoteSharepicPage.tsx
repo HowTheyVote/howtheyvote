@@ -1,10 +1,12 @@
-import type { Request } from "@tinyhttp/app";
+import type { Request } from "express";
 import { getVote, type Vote } from "../api";
 import App from "../components/App";
 import VoteSharepic from "../components/VoteSharepic";
 import type { Loader, Page } from "../lib/server";
 
-export const loader: Loader<Vote> = async (request: Request) => {
+export const loader: Loader<Vote, Request<{ id: string }>> = async (
+  request,
+) => {
   const { data } = await getVote({ path: { vote_id: request.params.id } });
   return data;
 };

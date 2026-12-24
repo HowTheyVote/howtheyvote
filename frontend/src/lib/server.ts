@@ -1,14 +1,15 @@
 import { performance } from "node:perf_hooks";
 
 import * as Sentry from "@sentry/node";
-import {
-  App as BaseApp,
-  type Request as BaseRequest,
-  type ErrorHandler,
-  type Handler,
-  type NextFunction,
-  type Response,
-} from "@tinyhttp/app";
+import type {
+  Application,
+  Request as BaseRequest,
+  ErrorRequestHandler,
+  NextFunction,
+  RequestHandler,
+  Response,
+} from "express";
+import type { RouteParameters } from "express-serve-static-core";
 
 import { type FunctionComponent, h, type VNode } from "preact";
 import render from "preact-render-to-string";
@@ -20,41 +21,46 @@ import { enrichRequest } from "./request";
 
 const log = getLogger();
 
-export interface Request extends BaseRequest {
-  isBot: boolean;
-  botName?: string;
+declare global {
+  namespace Express {
+    interface Request {
+      isBot: boolean;
+      botName?: string;
+    }
+  }
 }
 
-export type Loader<Data> = (request: Request) => Promise<Data>;
+export type Loader<Data, Request extends BaseRequest = BaseRequest> = (
+  request: Request,
+) => Promise<Data>;
 export type Page<Data = undefined> = FunctionComponent<{
-  request: Request;
+  request: BaseRequest;
   data: Data;
 }>;
 
 // This middleware adds a `isBot` property to request objects
 export function isBot(
-  request: Request,
+  request: BaseRequest,
   _response: Response,
-  next?: NextFunction,
+  next: NextFunction,
 ) {
   const { result, name } = requestIsBot(request);
   request.isBot = result;
   request.botName = name;
-  next?.();
+  next();
 }
 
 // This middleware emits structured log for every handled request
 export function logRequests(
-  request: Request,
+  request: BaseRequest,
   response: Response,
-  next?: NextFunction,
+  next: NextFunction,
 ) {
   const startTime = performance.now();
 
   response.on("finish", () => {
     const requestDuration = performance.now() - startTime;
-    const route =
-      request.route?.handler !== noMatchHandler ? request.route?.path : null;
+    const route = request.route?.path ?? null;
     const enrichedData = enrichRequest(request);
 
     const attributes = {
@@ -87,7 +93,18 @@ export function logRequests(
     });
   });
 
-  next?.();
+  next();
+}
+
+// This is a wrapper to register a GET route. The difference is that this
+// enforces that the types of the URL route parameters match the type of
+// the handler.
+export function get<Path extends string>(
+  app: Application,
+  path: Path,
+  handler: RequestHandler<RouteParameters<Path>>,
+) {
+  app.get(path, handler);
 }
 
 // The default VNode<{}> type mismatches when calling something like
@@ -99,41 +116,46 @@ export const renderVDom = (vdom: VNode<any>) => {
   return doctype + html;
 };
 
-export class App extends BaseApp<Request, Response> {
-  registerPage<Data>(
-    path: string | Array<string>,
-    page: Page<Data>,
-    loader: Loader<Data>,
-  ): App;
-  registerPage<Data extends undefined>(
-    path: string | Array<string>,
-    page: Page<Data>,
-  ): App;
-  registerPage<Data>(
-    path: string | Array<string>,
-    page: Page<Data>,
-    loader?: Loader<Data>,
-  ) {
-    return this.get(path, async (request, response) => {
-      let data: Data | undefined;
+type PageHandler<Request extends BaseRequest> = (
+  request: Request,
+  response: Response,
+) => Promise<void>;
 
-      if (loader) {
-        data = await loader(request);
-      }
+export function page<Data, Request extends BaseRequest>(
+  component: Page<Data>,
+  loader: Loader<Data, Request>,
+): PageHandler<Request>;
+export function page<Data extends undefined>(
+  component: Page<Data>,
+): RequestHandler;
+export function page<Data, Request extends BaseRequest>(
+  component: Page<Data>,
+  loader?: Loader<Data, Request>,
+): PageHandler<Request> {
+  return async (request, response) => {
+    let data: Data | undefined;
 
-      const vdom = h(page, {
-        // The overloads guarantee that `loader` can only be omitted if `Data` is the `undefined` type.
-        // Not sure if there is a way to express this without a type assertion.
-        data: data as Data,
-        request,
-      });
+    if (loader) {
+      data = await loader(request);
+    }
 
-      response.send(renderVDom(vdom));
+    const vdom = h(component, {
+      // The overloads guarantee that `loader` can only be omitted if `Data` is the `undefined` type.
+      // Not sure if there is a way to express this without a type assertion.
+      data: data as Data,
+      request,
     });
-  }
+
+    response.send(renderVDom(vdom));
+  };
 }
 
-export const onError: ErrorHandler = (error, _, response) => {
+export const onError: ErrorRequestHandler = (
+  error,
+  _request,
+  response,
+  _next,
+) => {
   if (error instanceof RedirectException) {
     return response
       .location(error.location)
@@ -153,7 +175,10 @@ export const onError: ErrorHandler = (error, _, response) => {
   response.send(renderVDom(vdom));
 };
 
-export const noMatchHandler: Handler = (_, response) => {
+export const noMatchHandler: RequestHandler = (request, response) => {
+  // Unset the route in case a previous handler (such as `/:id`) matched, but then called `next()`.
+  request.route = undefined;
+
   const vdom = h(ErrorPage, { error: new HTTPException(404) });
   response.status(404);
   response.send(renderVDom(vdom));
