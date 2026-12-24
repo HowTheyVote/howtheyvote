@@ -1,11 +1,11 @@
-import type { JSX } from "preact/jsx-runtime";
+import type { GenericEventHandler } from "preact";
 import type { Country } from "../api";
 import Select from "./Select";
 
 type CountriesFilterSelectProps = {
   countries: Array<Country>;
   value?: string;
-  onChange?: JSX.GenericEventHandler<HTMLSelectElement>;
+  onChange?: GenericEventHandler<HTMLSelectElement>;
 };
 
 export default function CountriesFilterSelect({

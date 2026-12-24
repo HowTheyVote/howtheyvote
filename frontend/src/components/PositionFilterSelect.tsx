@@ -1,9 +1,9 @@
-import type { JSX } from "preact/jsx-runtime";
+import type { GenericEventHandler } from "preact";
 import Select from "./Select";
 
 type PositionFilterSelectProps = {
   value?: string;
-  onChange?: JSX.GenericEventHandler<HTMLSelectElement>;
+  onChange?: GenericEventHandler<HTMLSelectElement>;
 };
 
 export default function PositionFilterSelect({
