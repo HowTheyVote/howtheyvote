@@ -8,7 +8,7 @@
   "dependencies": {
     "@sentry/node": "^10.72.0",
     "@tinyhttp/app": "^3.0.20",
-    "isbot": "^5.2.6",
+    "isbot": "^5.2.10",
     "mmdb-lib": "^3.0.5",
     "pino": "^10.4.0",
     "preact": "^11.3.0",
