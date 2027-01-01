@@ -81,7 +81,7 @@ services:
       CADDY_SITE_ADDRESS: "${CADDY_SITE_ADDRESS}"
 
   chromium:
-    image: "chromedp/headless-shell:159.0.8154.13"
+    image: "chromedp/headless-shell:160.0.8195.19"
     command:
       - "--disable-gpu"
       - "--disable-software-rasterizer"
